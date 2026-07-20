@@ -6,8 +6,6 @@ from werkzeug.utils import secure_filename
 from PIL import Image
 import tensorflow as tf
 from utils import load_xception_model, predict_image_xception, predict_video_xception
-import firebase_admin
-from firebase_admin import credentials, auth
 from tensorflow.keras.metrics import AUC, Precision, Recall
 import traceback
 
@@ -25,10 +23,6 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 500 * 1024 * 1024  # 500 MB
 app.secret_key = os.environ.get('SECRET_KEY', 'your-secret-key-here')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-
-# -------------------- FIREBASE -------------------- #
-cred = credentials.Certificate("serviceAccountKey.json")
-firebase_admin.initialize_app(cred)
 
 # -------------------- LOAD MODELS -------------------- #
 def safe_load_model(model_path):
@@ -57,12 +51,6 @@ video_model, video_classes = safe_load_model(VIDEO_MODEL_PATH)
 # -------------------- HELPERS -------------------- #
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-
-def verify_token(id_token):
-    try:
-        return auth.verify_id_token(id_token)
-    except Exception:
-        return None
 
 # -------------------- ROUTES -------------------- #
 @app.route("/", methods=["GET", "POST"])
@@ -138,11 +126,6 @@ def index():
 @app.route("/upload", methods=["POST"])
 def upload():
     print("[INFO] Received upload request")
-
-    token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    user = verify_token(token)
-    if not user:
-        return jsonify({"message": "Unauthorized - Invalid or missing token"}), 401
 
     if "image" not in request.files:
         return jsonify({"message": "No file part"}), 400
@@ -230,16 +213,6 @@ def upload():
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
-
-
-@app.route("/login")
-def login():
-    return render_template("login.html")
-
-
-@app.route("/signup")
-def signup():
-    return render_template("signup.html")
 
 
 if __name__ == "__main__":

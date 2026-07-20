@@ -19,13 +19,6 @@
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
     
     <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-
-    <!-- Auth Script -->
-    <script src="/static/auth.js"></script>
     
     <style>
         * {
@@ -795,7 +788,6 @@
         <button class="mobile-link" onclick="scrollToSection('upload-section'); toggleMobileMenu()">Upload</button>
         <button class="mobile-link" onclick="scrollToSection('how-it-works'); toggleMobileMenu()">How It Works</button>
         <button class="mobile-cta" onclick="scrollToSection('upload-section'); toggleMobileMenu()">Get Started</button>
-        <button class="mobile-link" onclick="logoutUser(); toggleMobileMenu()">Logout</button>
     </div>
 </header>
 
@@ -1143,18 +1135,6 @@
             document.getElementById('results').classList.add('hidden');
 
             try {
-                // Get Firebase ID token
-                const user = auth.currentUser;
-                if (!user) {
-                    showError('Please log in to analyze media.');
-                    analyzeBtn.disabled = false;
-                    analyzeBtn.innerHTML = '<i data-lucide="shield" style="width: 20px; height: 20px;"></i> Analyze for Deepfakes';
-                    lucide.createIcons();
-                    return;
-                }
-
-                const token = await user.getIdToken();
-
                 // Prepare form data
                 const formData = new FormData();
                 formData.append('image', selectedFile);
@@ -1162,9 +1142,6 @@
                 // Send to backend
                 const response = await fetch('/upload', {
                     method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    },
                     body: formData
                 });
 
@@ -1262,28 +1239,9 @@
             document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
         }
         
-        function logoutUser() {
-            // Sign out from Firebase
-            firebase.auth().signOut().then(() => {
-                // Redirect to login page
-                window.location.href = '/login';
-            }).catch((error) => {
-                console.error('Logout error:', error);
-                // Force redirect even if logout fails
-                window.location.href = '/login';
-            });
-        }
-
         // Initialize icons on load
         window.addEventListener('load', () => {
             lucide.createIcons();
-        });
-
-        // Check authentication state and redirect if not logged in
-        auth.onAuthStateChanged((user) => {
-            if (!user) {
-                window.location.href = '/login';
-            }
         });
     </script>
 </body>

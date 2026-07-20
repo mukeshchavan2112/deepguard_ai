@@ -8,6 +8,7 @@ __pycache__/
 # ---- Virtual Environment ----
 venv/
 .venv/
+env/
 
 # ---- IDE / OS files ----
 .vscode/
@@ -16,9 +17,7 @@ venv/
 Thumbs.db
 
 # ---- Environment / Secrets ----
-.env
 *.env
-serviceAccountKey.json
 
 # ---- Models (large files - track separately if needed) ----
 models/*.keras
